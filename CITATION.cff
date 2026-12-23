@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use this work, please cite it as below.
+title: Non-negativity of the copartition products of Burson and Eichhorn
+authors:
+  - family-names: Overbeck
+    given-names: Emil A.
+date-released: 2026-12-23
+license:
+  - Apache-2.0
+  - CC-BY-4.0
