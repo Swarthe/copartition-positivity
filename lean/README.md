@@ -3,8 +3,8 @@
 State: complete. Conjecture 5.1 is the theorem `Copart.burson_eichhorn`
 (axioms: propext, Classical.choice, Quot.sound; no `sorry`). The whole of
 `../copart/proof.md` is formalised, with the two-variable Theorem 1
-stated after the substitution `z = q^b`, `Q = q^m` (`Xi_identity`,
-`NNs_Xi`) instead of in `Z[[z,Q]]`.
+stated after the substitution $`z=q^b`$, $`Q=q^m`$ (`Xi_identity`,
+`NNs_Xi`) instead of in $`\mathbb{Z}[[z,Q]]`$.
 
 ## Layout
 
@@ -63,8 +63,14 @@ converge (`multipliable_den`, `multipliable_num`) and such an `F` exists
 (`burson_eichhorn_exists`).
 
 `qseries_identity`: for `Q`, `x` with zero constant coefficient and any
-`y`, `(∑' a, cc Q y a * x^a) * (x;Q)_∞ * (yQ;Q)_∞ = (xyQ;Q)_∞`, where
-`cc Q y a = ∑_π Q^|π| y^(π_a)`.
+`y`,
+
+```math
+\Bigl(\sum_{a\ge0}c_a\,x^a\Bigr)(x;Q)_\infty\,(yQ;Q)_\infty=(xyQ;Q)_\infty,
+\qquad c_a=\sum_\pi Q^{\lvert\pi\rvert}y^{\pi_{a+1}},
+```
+
+where $`c_a`$ is `cc Q y a`.
 
 `partition_sum_nonneg`: for `k ≥ 1` and all `n`, `c`,
 
@@ -87,20 +93,21 @@ with `val ≤ c`, `+1` at odd and `-1` at even positions.
 ## Differences from the written proof
 
 - Elements are natural numbers; an interval is `[a, b)`.
-- The ring `Z[x_e]/(x_e^2)` is `MvPolynomial ℕ ℤ ⧸ J`.
+- The ring $`\mathbb{Z}[x_e]/(x_e^2)`$ is `MvPolynomial ℕ ℤ ⧸ J`.
 - Words are split at their greatest letter instead of at all records,
   so Lemma 4 becomes `cons_mem_O` and `sum_O_succ`.
-- Lemma 7 and `N - N^- ≥ 0` are read off the sums over words.
+- Lemma 7 and $`N-N^-\ge0`$ are read off the sums over words.
 - Proposition 3 labels the sorted list of `V` by positions; the number
   of labellings of a rearrangement is shown constant by adjacent swaps
   instead of being computed as a product of factorials.
-- Section 2 uses any length `L > 2n` (no parity condition) and takes
-  `L = 2n + c + 1`, so the terms beyond position `c` vanish.
+- Section 2 uses any length $`L\gt2n`$ (no parity condition) and takes
+  $`L=2n+c+1`$, so the terms beyond position $`c`$ vanish.
 - Identity (1) is not derived from the q-binomial theorem and Euler's
   identity. The bijection in `Rows.lean` gives
-  `(1 - Q^(a+1)) c_(a+1) = (1 - y Q^(a+1)) c_a`; this yields the
-  functional equation under `x ↦ xQ`, which is iterated and passed to
-  the limit. The normalisation `c_0 (yQ;Q)_∞ = 1` comes from the same
-  recurrence at `y = 0` and the limit `a → ∞`.
-- There is no ring `Z[[z,Q]]`: `z`, `Q`, `x`, `y` are elements of
-  `ℤ⟦X⟧` with zero constant coefficient, and all sums are `∑'`.
+  $`(1-Q^{a+1})\,c_{a+1}=(1-yQ^{a+1})\,c_a`$; this yields the
+  functional equation under $`x\mapsto xQ`$, which is iterated and passed to
+  the limit. The normalisation $`c_0\,(yQ;Q)_\infty=1`$ comes from the same
+  recurrence at $`y=0`$ and the limit $`a\to\infty`$.
+- There is no ring $`\mathbb{Z}[[z,Q]]`$: $`z`$, $`Q`$, $`x`$, $`y`$ are
+  elements of `ℤ⟦X⟧` with zero constant coefficient, and all sums are
+  `∑'`.

@@ -4,18 +4,23 @@ A proof, with a complete Lean 4 formalisation, of Conjecture 5.1 in
 H. E. Burson and D. Eichhorn, *On the positivity of infinite products
 connected to partitions with even parts below odd parts and
 copartitions* ([arXiv:2209.13784](https://arxiv.org/abs/2209.13784)):
-for positive integers a, b, m with b dividing a, the series
+for positive integers $`a`$, $`b`$, $`m`$ with $`b\mid a`$, the series
 
-    (-q^(a+b); q^m)_inf / ((-q^a; q^m)_inf (q^b; q^m)_inf)
+```math
+\frac{(-q^{a+b};q^m)_\infty}{(-q^a;q^m)_\infty\,(q^b;q^m)_\infty},
+\qquad (x;q)_\infty=\prod_{n\ge0}(1-xq^n),
+```
 
 has non-negative coefficients.
 
-The proof gives more: for every k >= 1 the two-variable series
+The proof gives more: for every $`k\ge1`$ the two-variable series
 
-    (-z^(k+1) Q; Q)_inf / ((-z^k; Q)_inf (z; Q)_inf)
+```math
+\frac{(-z^{k+1}Q;Q)_\infty}{(-z^k;Q)_\infty\,(z;Q)_\infty}
+```
 
-has non-negative coefficients. The conjecture is the case a = kb,
-z = q^b, Q = q^m, after multiplying by 1 + q^(a+b).
+has non-negative coefficients. The conjecture is the case $`a=kb`$,
+$`z=q^b`$, $`Q=q^m`$, after multiplying by $`1+q^{a+b}`$.
 
 The finite version, Conjecture 5.3 of the same paper, is not settled
 here. The written proof has not been peer reviewed.
@@ -23,7 +28,7 @@ here. The written proof has not been peer reviewed.
 ## Contents
 
 - `copart/paper.pdf`: the proof as a 5-page note, source in `paper.tex`.
-- `copart/proof.md`: the same proof in Markdown, with the same numbering.
+- `copart/proof.md`: the same proof in Markdown, readable on GitHub.
 - `copart/NOTES.md`: idea of the proof, literature check, what is left
   open and what was tried before.
 - `lean/`: the formalisation, see `lean/README.md`.
