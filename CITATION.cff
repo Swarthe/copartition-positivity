@@ -6,6 +6,4 @@ authors:
     given-names: Emil A.
 date-released: 2026-12-25
 repository-code: https://github.com/Swarthe/copartition-positivity
-license:
-  - Apache-2.0
-  - CC-BY-4.0
+license: Apache-2.0
