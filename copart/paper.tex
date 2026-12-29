@@ -9,22 +9,22 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
-\newtheorem*{conjecture}{Conjecture}
+\newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{remark}
 \newtheorem*{remark}{Remark}
 
 \newcommand{\Z}{\mathbb{Z}}
-\newcommand{\qp}[2]{(#1;#2)_\infty}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\qb}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}}
 \newcommand{\abs}[1]{\lvert #1\rvert}
 \newcommand{\iv}[1]{[\,#1\,]}
-\DeclareMathOperator{\val}{val}
-\DeclareMathOperator{\supp}{supp}
+\newcommand{\W}{\mathcal{W}}
 
 \title[Copartition products]{Non-negativity of the copartition products of
 Burson and Eichhorn}
 \author{Emil A. Overbeck}
 \email{emil@eover.dk}
-\date{25 December 2026}
+\date{29 December 2026}
 \subjclass[2020]{Primary 11P81; Secondary 05A17, 05A15}
 \keywords{Partitions, copartitions, $q$-series, non-negative coefficients}
 
@@ -33,392 +33,564 @@ Burson and Eichhorn}
 \begin{document}
 
 \begin{abstract}
-We prove a conjecture of Burson and Eichhorn: for positive integers
-$a$, $b$, $m$ with $b\mid a$, the series
-$\qp{-q^{a+b}}{q^m}/\bigl(\qp{-q^a}{q^m}\qp{q^b}{q^m}\bigr)$ has
-non-negative coefficients. The result holds in a stronger form with two
-variables. The proof writes each coefficient as a signed count over
-partitions, groups the partitions into classes of rearrangements, and shows
-that each class has a non-negative sum. The proof has been formalised in
-Lean~4.
+We prove two conjectures of Burson and Eichhorn. For positive integers $a$,
+$b$, $m$ with $b\mid a$, the series
+$(-q^{a+b};q^m)_\infty/\bigl((-q^a;q^m)_\infty(q^b;q^m)_\infty\bigr)$ has
+non-negative coefficients. If moreover $a+b=m$ and $1\le N\le M$, so does
+the finite version
+$(-q^m;q^m)_{N+M-1}/\bigl((-q^a;q^m)_N(q^b;q^m)_M\bigr)$. Both follow from a
+finite statement in two variables. Its proof writes the coefficients as
+signed counts over partitions in a box, up to explicit correction terms, and
+groups the partitions into classes of rearrangements, each with a
+non-negative sum. Both conjectures have been verified in Lean~4.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
 
-Write $\qp{x}{q}=\prod_{n\ge0}(1-xq^n)$ and $(q)_n=\prod_{i=1}^n(1-q^i)$. A
-power series in one or two variables is \emph{non-negative}, written
-$\ge0$, if all its coefficients are.
+Write $(x;Q)_r=\prod_{i=0}^{r-1}(1-xQ^i)$ for $0\le r\le\infty$. A power
+series in one or more variables is \emph{non-negative}, written $\ge0$, if
+all its coefficients are, and $f\le g$ means $g-f\ge0$. Burson and Eichhorn
+\cite[Conjectures 5.1 and 5.3]{BE} conjectured the following two statements.
 
-\begin{conjecture}[Burson and Eichhorn {\cite[Conjecture 5.1]{BE}}]
-For positive integers $a$, $b$, $m$ with $b\mid a$, the series
+\begin{corollary}\label{cor:inf}
+For positive integers $a$, $b$, $m$ with $b\mid a$,
 \[
-  F_{a,b,m}(q)=\frac{\qp{-q^{a+b}}{q^m}}{\qp{-q^a}{q^m}\,\qp{q^b}{q^m}}
+  \frac{(-q^{a+b};q^m)_\infty}{(-q^a;q^m)_\infty\,(q^b;q^m)_\infty}\ge0.
 \]
-has non-negative coefficients.
-\end{conjecture}
+\end{corollary}
 
-Li \cite{Li} proved the case $a\equiv b\pmod m$ and the non-negativity of
-the coefficients of $q^n$ for $n<a+2m$. We prove the conjecture in full, as
-a consequence of the following result.
+\begin{corollary}\label{cor:fin}
+For positive integers $a$, $b$, $m$, $N$, $M$ with $b\mid a$, $a+b=m$ and
+$N\le M$,
+\[
+  \frac{(-q^m;q^m)_{N+M-1}}{(-q^a;q^m)_N\,(q^b;q^m)_M}\ge0.
+\]
+\end{corollary}
+
+Burson and Eichhorn proved Corollary~\ref{cor:inf} for $a=b$, and noted that
+a theorem of Craig \cite{Craig} implies the case $(a,b,m)=(3,1,4)$. Li \cite{Li}
+proved it for $a\equiv b\pmod m$, and Corollary~\ref{cor:fin} for $N=1$ and
+for $a=b$; Li also reduced Corollary~\ref{cor:fin} to $N=M$. We deduce both
+statements from the following theorem.
 
 \begin{theorem}\label{thm:main}
-For every integer $k\ge1$ the series
+Let $k\ge1$ and $0\le n\le m$ be integers and $y=z^k$. Then
 \[
-  \Xi_k(z,Q)=\frac{\qp{-z^{k+1}Q}{Q}}{\qp{-z^k}{Q}\,\qp{z}{Q}}
-  \in\Z[[z,Q]]
+  A_{n,m}=\frac{(-yzQ;Q)_{n+m}}{(-y;Q)_{n+1}\,(z;Q)_{m+1}}\ge0
+  \qquad\text{in }\Z[[z,Q]].
 \]
-is non-negative.
 \end{theorem}
 
-Theorem~\ref{thm:main} implies the conjecture. Write $a=kb$. Then
+\begin{proof}[Proof of the corollaries]
+Let $a=kb$. The substitutions below are well defined on $\Z[[z,Q]]$ and
+preserve non-negativity. For Corollary~\ref{cor:fin} put $z=q^b$, $Q=q^m$,
+$n=N-1$ and replace the $m$ of the theorem by $M-1$. Then $yz=q^{a+b}=Q$, and
+the product is $(1+yz)A_{N-1,M-1}$. For Corollary~\ref{cor:inf} let
+both indices of $A$ tend to infinity. Coefficientwise,
 \[
-  F_{a,b,m}(q)=(1+q^{a+b})\,\Xi_k(q^b,q^m),
+  A_{n,n}\to\Xi=\frac{(-yzQ;Q)_\infty}{(-y;Q)_\infty(z;Q)_\infty}\ge0,
 \]
-because $\qp{-z^{k+1}}{Q}=(1+z^{k+1})\qp{-z^{k+1}Q}{Q}$. The substitution
-$z=q^b$, $Q=q^m$ is well defined on $\Z[[z,Q]]$, since $b,m\ge1$, and
-preserves non-negativity. In particular the smaller series
-$F_{a,b,m}(q)/(1+q^{a+b})$ is already non-negative.
+and the product in the corollary is $(1+yz)\,\Xi$ at $z=q^b$, $Q=q^m$, for
+any modulus $m\ge1$.
+\end{proof}
 
-\subsection*{Idea of the proof}
-The coefficient of $z^c$ in $\Xi_k$ is a signed count, over partitions
-$\pi$, of the numbers $\nu_a=\pi_a+k(a-1)$ that are at most $c$.
-Rearranging the $\nu_a$ again gives a partition as long as every ascent is
-at most $k$ and the last entry stays last, and the signed sum over each
-class of rearrangements is already non-negative. The rearrangements have a
-forest structure, in which the parent of an entry is the next greater entry
-to its right. Their generating functions therefore factor, and removing the
-greatest root gives a recursion with non-negative terms, once the roots may
-range over any interval of values of length at most $k$.
+\subsection*{Reductions}
+For $n<m$ we have
+$A_{n,m}=A_{n,n}\prod_{i=n+1}^m(1+yzQ^{n+i})/(1-zQ^i)$, so it suffices to
+treat $n=m$. For $k=1$,
+$A_{m,m}=(-z^2Q;Q)_{2m}/(z^2;Q^2)_{m+1}\ge0$. For $m=0$,
+$A_{0,0}=1/((1+z^k)(1-z))$, whose coefficient at $z^c$ is $1$ if
+$\lfloor c/k\rfloor$ is even and $0$ otherwise. So from
+Section~\ref{sec:two} on we assume $k\ge2$ and $m\ge1$, and study
+\[
+  T_c=[z^c]A_{m,m}\in\Z[Q].
+\]
+Section~\ref{sec:tail} proves $T_c\ge0$ for $c\ge km$, and
+Sections~\ref{sec:words} to~\ref{sec:proof} for $c<km$.
 
-Throughout, $k\ge1$ is fixed, and $\iv{P}$ is $1$ if $P$ holds and $0$
-otherwise.
+\subsection*{Notation}
+$\iv P$ is $1$ if $P$ holds and $0$ otherwise. For $b\ge0$ and any
+integer $a$ put
+\[
+  \qb ab=\prod_{i=1}^b\frac{1-Q^{a-b+i}}{1-Q^i}.
+\]
+So $\qb ab=0$ for $0\le a<b$, and for every integer $a$ and $b\ge1$
+\begin{equation}\label{eq:pascal}
+  \qb ab=\qb{a-1}b+Q^{a-b}\qb{a-1}{b-1}=\qb{a-1}{b-1}+Q^b\qb{a-1}b .
+\end{equation}
+For $a,b\ge0$, $\qb{a+b}b$ is the generating function
+$\sum_\lambda Q^{\abs\lambda}$ of the partitions $\lambda$ with at most $b$
+parts, all at most $a$. The \emph{box} is the set of partitions with at most
+$m$ parts, all at most $m$, and
+\[
+  C=\qb{2m}m
+\]
+is its generating function.
 
-\section{Expansion over partitions}
-
-A partition $\pi=(\pi_1\ge\pi_2\ge\cdots)$ is padded with zeros, and
-$\abs\pi=\sum_a\pi_a$. Put $\nu_a(\pi)=\pi_a+k(a-1)$ for $a\ge1$.
+\section{Expansion}
 
 \begin{lemma}\label{lem:expansion}
-$\displaystyle(1-z)\,\Xi_k
-  =\sum_\pi Q^{\abs\pi}\sum_{a\ge1}(-1)^{a-1}z^{\nu_a(\pi)}$.
+For $n,m\ge0$ and independent variables $y$, $z$,
+\[
+  (1-z)A_{n,m}=\sum_{s,j\ge0}(-y)^jz^s\,t_{n,m}(s,j),\qquad
+  t_{n,m}(s,j)=Q^{s(j+1)}\qb{m-1-j+s}s\qb{n-s+j}j .
+\]
 \end{lemma}
 
 \begin{proof}
-We have $(1-z)\,\Xi_k
-=\qp{-z^{k+1}Q}{Q}/\bigl(\qp{-z^k}{Q}\qp{zQ}{Q}\bigr)$. The $q$-binomial
-theorem $\sum_n(A;Q)_n\,t^n/(Q)_n=\qp{At}{Q}/\qp{t}{Q}$ with $t=zQ$ and
-$A=-z^k$ gives
+Define $t_{n,m}$ by this formula for all integers $n$, $m$, and let
+$B_{n,m}=\sum_{s,j}(-y)^jz^s\,t_{n,m}(s,j)$, a power series in $y$, $z$ over
+$\Q(Q)$. Apply the first rule in \eqref{eq:pascal} to the first bracket, or
+to the second. As $(s-1)(j+1)+m=s(j+1)+(m-1-j)$ and $sj+n=s(j+1)+(n-s)$, we
+get
 \[
-  \frac{\qp{-z^{k+1}Q}{Q}}{\qp{zQ}{Q}}
-  =\sum_{s\ge0}\frac{(-z^k;Q)_s\,z^sQ^s}{(Q)_s}.
+  B_{n,m}=B_{n,m-1}+zQ^mB_{n-1,m},\qquad
+  B_{n,m}=B_{n-1,m}-yQ^nB_{n,m-1}.
 \]
-Divide by $\qp{-z^k}{Q}$ and use Euler's expansion
-$1/\qp{-z^kQ^s}{Q}=\sum_j(-z^k)^jQ^{sj}/(Q)_j$ to get
+Eliminating $B_{n,m-1}$, respectively $B_{n-1,m}$, gives
 \[
-  (1-z)\,\Xi_k
-  =\sum_{s,j\ge0}(-1)^jz^{s+kj}\,\frac{Q^{s(j+1)}}{(Q)_s(Q)_j}.
+  (1+yQ^n)B_{n,m}=(1+yzQ^{n+m})B_{n-1,m},\qquad
+  (1-zQ^m)B_{n,m}=(1+yzQ^{n+m})B_{n,m-1}.
 \]
-The double sum converges in $\Z[[z,Q]]$: a monomial $z^cQ^d$ only receives
-contributions from the finitely many $(s,j)$ with $s+kj=c$. The series
-$Q^{s(j+1)}/((Q)_s(Q)_j)$ is the generating function of the partitions
-$\pi$ with $\pi_{j+1}=s$, which consist of a rectangle of $j+1$ rows of
-length $s$, a partition with at most $j$ parts to its right, and a partition
-with parts at most $s$ below it. With $a=j+1$ this is the claim.
+For $n\ge1$, respectively $m\ge1$, the series $(1-z)A_{n,m}$ satisfies the
+same relations. So it remains to show $B_{0,0}=1/(1+y)$. We have
+$t_{0,0}(0,j)=1$. For $s\ge1$,
+$t_{0,0}(s,j)=Q^{s(j+1)}\qb{s-1-j}s\qb{j-s}j=0$, because the first bracket
+vanishes for $j<s$ and the second for $j\ge s$.
 \end{proof}
 
-For $c\ge0$ put $w_c(\pi)=\sum_{a\ge1}(-1)^{a-1}\iv{\nu_a(\pi)\le c}$, a
-finite sum since $\nu_a\ge k(a-1)$. Dividing Lemma~\ref{lem:expansion} by $1-z$
-gives
-\begin{equation}\label{eq:coeff}
-  [z^c]\,\Xi_k=\sum_\pi Q^{\abs\pi}\,w_c(\pi).
+\section{The coefficients in two variables}\label{sec:two}
+
+Let $n=m$, with $y$ and $z$ still independent, and put
+$u(j,l)=(-1)^j[y^jz^l]A_{m,m}$. By Lemma~\ref{lem:expansion},
+\begin{equation}\label{eq:u}
+  u(j,l)=\sum_{s=0}^lt(s,j),\qquad
+  t(s,j)=Q^{s(j+1)}\qb{m-1-j+s}s\qb{m-s+j}j .
 \end{equation}
-So Theorem~\ref{thm:main} says that $\sum_{\abs\pi=n}w_c(\pi)\ge0$ for all
-$n,c\ge0$.
-
-\section{From partitions to words}
-
-Fix $n,c\ge0$ and an even integer $L\ge n+1$. For a partition $\pi$ of $n$
-let $\nu=(\nu_1,\dots,\nu_L)$ with $\nu_a=\pi_a+k(a-1)$. Then:
-\begin{enumerate}
-\renewcommand{\theenumi}{\roman{enumi}}
-\renewcommand{\labelenumi}{(\theenumi)}
-\item\label{i} $\nu_{a+1}-\nu_a\le k$ for $1\le a<L$;
-\item\label{ii} $\nu_L=k(L-1)$, since $\pi$ has at most $n<L$ parts;
-\item\label{iii} $\nu_a\le k(L-1)$ for all $a\le L$. Indeed, for $a\le n$
-  we have $\pi_a\le n/a\le n+1-a$, as $a(n+1-a)-n=(a-1)(n-a)\ge0$, so
-  $\pi_a\le L-a\le k(L-a)$; for $a>n$ we have $\pi_a=0$;
-\item\label{iv} $\sum_a\nu_a=n+kL(L-1)/2$.
-\end{enumerate}
-Conversely, an integer sequence $\nu$ of length $L$ with (\ref{i}),
-(\ref{ii}) and (\ref{iv}) defines $\pi_a=\nu_a-k(a-1)$, which is weakly
-decreasing with $\pi_L=0$, hence a partition of $n$. So $\pi\mapsto\nu$ is a
-bijection from the partitions of $n$ onto the set $X_n$ of integer sequences
-of length $L$ with (\ref{i}), (\ref{ii}) and (\ref{iv}), and every such
-sequence satisfies (\ref{iii}).
-
-For a finite sequence $u$ put $w_c(u)=\sum_i(-1)^{i-1}\iv{u_i\le c}$. Then
+Since $A_{m,m}(y,z)=A_{m,m}(-z,-y)$, we have $u(j,l)=u(l,j)$. For
+$0\le j<m$ and $s\ge m+j+1$ put
 \[
-  w_c(\pi)=w_c(\nu)+\tau,\qquad
-  \tau=\sum_{a>L}(-1)^{a-1}\iv{k(a-1)\le c}.
+  p(s,j)=Q^{s+mj+j(j+1)/2}\qb{m-1-j+s}s\qb{s-m-1}j\ge0.
 \]
-The terms of $\tau$ have signs $+,-,+,\dots$, as $L$ is even, and the
-indicator is non-increasing in $a$, so $\tau\in\{0,1\}$. Hence it suffices
-to prove
-\begin{equation}\label{eq:Xn}
-  \sum_{\nu\in X_n}w_c(\nu)\ge0.
+
+\begin{lemma}\label{lem:t}
+Let $0\le j<m$. If $s\le m$, then $t(s,j)$ is the generating function of the
+partitions $\lambda$ in the box with $\lambda_{j+1}=s$. If $m<s\le m+j$,
+then $t(s,j)=0$. If $s\ge m+j+1$, then $t(s,j)=(-1)^jp(s,j)$.
+\end{lemma}
+
+\begin{proof}
+A partition in the box with $\lambda_{j+1}=s$ consists of $j+1$ rows of
+length $s$, at most $j$ parts, all at most $m-s$, to their right, and at most
+$m-1-j$ parts, all at most $s$, below them. If $m<s\le m+j$, the second
+bracket in \eqref{eq:u} has upper entry in $[0,j-1]$. If $s=m+j+1+i$ with
+$i\ge0$, its upper entry is $-(i+1)$, and
+\[
+  \qb{-(i+1)}j=(-1)^jQ^{-(i+1)j-j(j-1)/2}\qb{i+j}j,\qquad i+j=s-m-1.
+\]
+The exponent of $Q$ is $s(j+1)-(s-m-j)j-j(j-1)/2=s+mj+j(j+1)/2$.
+\end{proof}
+
+\begin{lemma}\label{lem:u}
+\textup{(a)} If $j,l<m$, then $u(j,l)=C-f(j,l)$, where $f(j,l)$ is the
+generating function of the partitions $\lambda$ in the box with
+$\lambda_{j+1}>l$.
+
+\textup{(b)} If $j<m\le l$, then
+$u(j,l)=C+(-1)^j\sum_{s=m+j+1}^{l}p(s,j)$.
+
+\textup{(c)} If $l<m\le j$, then
+$u(j,l)=C+(-1)^l\sum_{s=m+l+1}^{j}p(s,l)$.
+
+\textup{(d)} If $j,l\ge m$, then $u(j,l)=C$.
+\end{lemma}
+
+\begin{proof}
+(a) and (b) follow from Lemma~\ref{lem:t}, and (c) from (b) by symmetry. For
+(d) let $j\ge m$. For $s>j-m$ the first bracket in \eqref{eq:u} has upper
+entry $s-(j-m)-1\in[0,s-1]$, so $t(s,j)=0$. Hence $u(j,l)$ does not depend on
+$l$ for $l\ge j-m$. For $j=m$ this gives $u(m,l)=t(0,m)=C$ for all $l\ge0$.
+Let $j>m$ and suppose $u(j-1,j-1)=C$. Then
+\[
+  u(j,j)=u(j,j-1)=u(j-1,j)=u(j-1,j-1)=C,
+\]
+by independence of $l$, symmetry, and independence of $l$ for $j-1$. So
+$u(j,l)=C$ for $l\ge j\ge m$, and symmetry gives the rest.
+\end{proof}
+
+\section{The case \texorpdfstring{$c\ge km$}{c >= km}}\label{sec:tail}
+
+Now let $y=z^k$ with $k\ge2$, let $c\ge km$ and $e=\lfloor c/k\rfloor\ge m$.
+Then $T_c=\sum_{j=0}^e(-1)^ju(j,c-kj)$, and Lemma~\ref{lem:u} gives
+\begin{equation}\label{eq:T}
+  T_c=\iv{e\text{ even}}\,C-D+P+P',
 \end{equation}
+\begin{align*}
+  D&=\sum_{j<m}(-1)^jf(j,c-kj)\qquad(f(j,l)=0\text{ for }l\ge m),\\
+  P&=\sum_{j<m}\ \sum_{s=m+j+1}^{c-kj}p(s,j),\qquad
+  P'=\sum_{j}(-1)^{j+l}\sum_{s=m+l+1}^{j}p(s,l),
+\end{align*}
+where in $P'$ the index $j$ runs over $m\le j\le e$ with $l=c-kj<m$.
 
-Group $X_n$ by the multiset $V$ of entries. By (\ref{ii}) and (\ref{iii}),
-$\max V=k(L-1)$ and $\nu_L=\max V$. Conversely, any rearrangement of $V$
-that satisfies (\ref{i}) and ends in $\max V$ satisfies (\ref{ii}) and
-(\ref{iv}), so it lies in $X_n$. Thus $X_n$ is the disjoint union, over the
-multisets $V$ that occur, of the sets
-\[
-  X(V)=\{\text{rearrangements $u$ of $V$ with $u_{i+1}-u_i\le k$ for all
-  $i$ and last entry $\max V$}\},
-\]
-and \eqref{eq:Xn} follows from the next statement.
+\begin{lemma}\label{lem:D}
+$D\le\sum_hQ^{2h}\qb{2m-2}m$, where $h$ runs over the integers with
+$(c+1-m)/k+1\le h\le m$. All these $h$ satisfy $2h\ge m+3$.
+\end{lemma}
 
-\begin{proposition}\label{prop:class}
-For every non-empty finite multiset $V$ of integers and every integer $c$,
-$\sum_{u\in X(V)}w_c(u)\ge0$.
+\begin{proof}
+$D$ is the generating function of the partitions $\lambda$ in the box,
+weighted by $d(\lambda)=\sum_{j\in J}(-1)^j$ with
+$J=\{0\le j\le m-1:\lambda_{j+1}>c-kj\}$. Split $J$ into maximal runs of
+consecutive integers. Each run contributes $-1$, $0$ or $1$, so $d(\lambda)$
+is at most the number of runs. Let $j$ be the last element of a run and
+$h=j+1$. Then $\lambda_h\ge c-kj+1$ and $\lambda_{h+1}\le c-k(j+1)$: for
+$h<m$ because $j+1\notin J$, and for $h=m$ because
+$\lambda_{m+1}=0\le c-km$. So $\lambda_h-\lambda_{h+1}\ge k+1\ge3$, and the
+diagram of $\lambda$ has at least two columns of height $h$. Also
+$m\ge\lambda_h\ge c-kj+1$, so $h\ge(c+1-m)/k+1$. Different runs have
+different $h$. Hence $d(\lambda)$ is at most the number of $h$ in the given
+range for which $\lambda$ has at least two columns of height $h$.
+
+For fixed $h$, deleting two such columns is a bijection onto the partitions
+with at most $m$ parts, all at most $m-2$. Their generating function is
+$\qb{2m-2}m$, which is $0$ for $m=1$. Finally
+$h\ge(km+1-m)/k+1=m+1-(m-1)/k\ge(m+3)/2$.
+\end{proof}
+
+\begin{proposition}\label{prop:tail}
+For $c\ge km$, $T_c\ge\iv{e\text{ even}}\,C\ge0$.
 \end{proposition}
 
-\section{Words on labelled elements}
-
-Fix an integer $c$ for the rest of the proof. Let $E=\{e_1<e_2<\dots<e_h\}$
-be a finite totally ordered set with a weakly increasing map
-$\val\colon E\to\Z$. A \emph{word} is an arrangement $u=u_1\cdots u_l$ of a
-subset $\supp(u)$ of $E$, each element being used once, and $\abs u=l$. It
-is \emph{valid} if $\val(u_{i+1})-\val(u_i)\le k$ for all $i$. Put
-\[
-  w(u)=\sum_i(-1)^{i-1}\iv{\val(u_i)\le c}.
-\]
-For words $u$, $v$ with disjoint supports,
-\begin{equation}\label{eq:concat}
-  w(uv)=w(u)+(-1)^{\abs u}w(v).
-\end{equation}
-
-A letter of $u$ is a \emph{record} if it is greater (in $E$) than every
-letter to its right. The records of a non-empty word, read from left to
-right, are $r_1>r_2>\dots>r_j$, with $r_1=\max\supp(u)$ and $r_j$ the last
-letter.
-
-An \emph{interval} is a set of consecutive elements of $E$, possibly empty.
-For an interval $I$, a word is \emph{$I$-rooted} if all its records lie in
-$I$. The empty word is $I$-rooted for every $I$, and it is the only
-$\emptyset$-rooted word. A \emph{tree word with root $e$} is a valid word
-whose only record is $e$, that is, whose last letter $e$ is its greatest
-letter. For $e\in E$ let
-\[
-  W(e)=\{x\in E: x<e,\ \val(x)\ge\val(e)-k\}.
-\]
-Since $\val$ is weakly increasing, this is an interval, and it consists of
-the largest elements below $e$.
-
-\begin{lemma}\label{lem:forest}
-\textup{(a)} The map $u\mapsto ue$ is a bijection from the valid
-$W(e)$-rooted words onto the tree words with root $e$.
-
-\textup{(b)} Let $I$ be an interval. The map
-$(t_1,\dots,t_j)\mapsto t_1t_2\cdots t_j$ is a bijection from the sequences
-of tree words with pairwise disjoint supports whose roots $r_1>\dots>r_j$
-all lie in $I$ $(j\ge0)$ onto the valid $I$-rooted words.
-\end{lemma}
-
 \begin{proof}
-(a) Let $u$ be valid and $W(e)$-rooted. Every letter of $u$ is at most the
-first record, which is $<e$, so $e\notin\supp(u)$ and $e$ is the only record
-of $ue$. If $u$ is non-empty, its last letter $x$ is a record, so
-$\val(e)-\val(x)\le k$ and $ue$ is valid. Conversely, let $ue$ be a tree
-word. Then $u$ is valid with all letters $<e$. If $u$ is non-empty, its last
-letter $x$ has $\val(x)\ge\val(e)-k$, and every record $y$ of $u$ satisfies
-$x\le y<e$. Hence $\val(y)\ge\val(x)\ge\val(e)-k$ and $y\in W(e)$.
+By \eqref{eq:T} it suffices to bound $D$ and the negative terms of $P'$ by
+different terms $p(s,j)$ of $P$.
 
-(b) Let $u=t_1\cdots t_j$ be such a concatenation. Each junction goes from
-$r_i$ to the first letter $y$ of $t_{i+1}$, and $y\le r_{i+1}<r_i$, so
-$\val(y)\le\val(r_i)$ and the step is valid. All letters of $t_{i'}$ with
-$i'>i$ are at most $r_{i'}<r_i$, so $r_i$ is a record of $u$. Any other
-letter of $t_i$ is smaller than $r_i$, which lies to its right, so it is not
-a record. Hence the records of $u$ are $r_1,\dots,r_j$, and $u$ is
-$I$-rooted.
+\emph{The terms of $P'$.} The values $l=c-kj$ are distinct for distinct $j$,
+and the terms are $\pm p(s,l)$ with $m+l+1\le s\le j$. In particular $j>l$.
+In $P$ the term $p(s,l)$ occurs for $m+l+1\le s\le c-kl$, and
+$c-kl=l+k(j-l)\ge j$. So each term of $P'$ is, up to sign, a term of $P$, and
+no term of $P$ is used twice.
 
-Conversely, cut a valid $I$-rooted word $u$ after each of its records
-$r_1>\dots>r_j$. The block $t_i$ ending in $r_i$ is valid. If some letter
-$x$ of $t_i$ other than $r_i$ were greater than $r_i$, the greatest letter
-among $x$ and the letters to its right in $u$ would be a record of $u$ that
-is greater than $r_i$ and, for $i>1$, lies to the right of $r_{i-1}$, which
-is impossible. So $t_i$ is a tree word with root $r_i$. The two maps are
-mutually inverse.
+\emph{The terms of $D$.} The terms of $P$ with $j=0$ are
+$p(s,0)=Q^s\qb{m-1+s}s$ for $m+1\le s\le c$. For $h$ as in
+Lemma~\ref{lem:D} take $s=2h$; then $m+3\le2h\le2m\le km\le c$. We have
+$\qb{2m-2}m\le\qb{m-1+s}s$, since the left side counts partitions with at
+most $m-2$ parts, all at most $m$, and the right side those with at most
+$m-1$ parts, all at most $s$, where $s\ge m$. So
+$Q^{2h}\qb{2m-2}m\le p(2h,0)$.
+
+\emph{No conflict.} $P'$ uses terms $p(s,0)$ only if $l=0$, that is $c=kj$,
+where $j\ge m+1$ and $s\le j$. In that case
+\[
+  2h\ge\frac{2(c+1-m)}k+2=2j+2-\frac{2(m-1)}k\ge2j+2-(m-1)>j,
+\]
+so the terms used for $D$ have $s>j$.
 \end{proof}
 
-\section{Generating functions}
+\section{Words}\label{sec:words}
 
-Let $A=\Z[x_e:e\in E]/(x_e^2:e\in E)$, with basis $x^U=\prod_{e\in U}x_e$
-for $U\subseteq E$. An element of $A$ is non-negative if its coefficients in
-this basis are. Sums and products of non-negative elements are non-negative.
-Let $f\mapsto f^-$ be the ring automorphism with $x_e\mapsto-x_e$. If
-$f\ge0$ then $f-f^-\ge0$, since it is twice the odd-degree part of $f$.
-
-As $x^Ux^{U'}=0$ unless $U$ and $U'$ are disjoint, products in $A$ enumerate
-tuples of words with pairwise disjoint supports. For an interval $I$ and
-$e\in E$ define
+A \emph{word} is a finite sequence of integers, its \emph{letters}. It is
+\emph{valid} if $u_{i+1}-u_i\le k$ for all $i$. For a word $u$ of length
+$\abs u$ and an integer $c$ put
 \[
-  N_I=\sum_u x^{\supp(u)},\quad S_I=\sum_u w(u)\,x^{\supp(u)},\quad
-  T_e=\sum_t x^{\supp(t)},\quad H_e=\sum_t w(t)\,x^{\supp(t)},
+  w(u)=w_c(u)=\sum_i(-1)^{i-1}\iv{u_i\le c}.
 \]
-where $u$ runs over the valid $I$-rooted words and $t$ over the tree words
-with root $e$. Note that $N_I\ge0$, $N_\emptyset=1$, $S_\emptyset=0$ and
-$N_I^-=\sum_u(-1)^{\abs u}x^{\supp(u)}$.
+Then $w(uv)=w(u)+(-1)^{\abs u}w(v)$, and $w(u)=\iv{\abs u\text{ odd}}$ if all
+letters are at most $c$. An \emph{arrangement} of a finite multiset $V$ is a
+valid word whose letters are the elements of $V$. Let $\W(\alpha,\beta)$ be
+the set of non-empty valid words with first letter at most $\alpha$ and last
+letter at least $\beta$.
 
-\begin{lemma}\label{lem:gf}
-For every $e\in E$ and every interval $I$,
-\begin{align}
-  T_e&=x_e\,N_{W(e)},\label{eq:T}\\
-  H_e&=x_e\bigl(S_{W(e)}+\iv{\val(e)\le c}\,N_{W(e)}^-\bigr),\label{eq:H}\\
-  N_I&=\prod_{e\in I}(1+T_e),\label{eq:N}\\
-  S_I&=\sum_{e\in I}\Bigl(\,\prod_{\substack{f\in I\\f>e}}(1+T_f^-)\Bigr)
-    H_e\Bigl(\,\prod_{\substack{f\in I\\f<e}}(1+T_f)\Bigr).\label{eq:S}
-\end{align}
-\end{lemma}
-
-\begin{proof}
-\eqref{eq:T} and \eqref{eq:H} follow from Lemma~\ref{lem:forest}(a) and
-$w(ue)=w(u)+(-1)^{\abs u}\iv{\val(e)\le c}$. \eqref{eq:N} is
-Lemma~\ref{lem:forest}(b): each $e\in I$ is either not a root (factor $1$)
-or the root of a tree word (factor $T_e$). For \eqref{eq:S},
-\eqref{eq:concat} gives
-\[
-  w(t_1\cdots t_j)
-  =\sum_i(-1)^{\abs{t_1}+\dots+\abs{t_{i-1}}}\,w(t_i).
-\]
-In the term for $i$ put $e=r_i$. It contributes $H_e$. Each $f\in I$ with
-$f>e$ contributes $1$ or the sum of $(-1)^{\abs t}x^{\supp(t)}$ over the
-tree words $t$ with root $f$, that is, $1+T_f^-$ in total. Each $f\in I$
-with $f<e$ contributes $1+T_f$.
-\end{proof}
-
-If an interval $I$ is the disjoint union of intervals $I_1$ and $I_2$ with
-every element of $I_1$ greater than every element of $I_2$, then \eqref{eq:N}
-and \eqref{eq:S} give
-\begin{equation}\label{eq:split}
-  N_I=N_{I_1}N_{I_2},\qquad S_I=S_{I_1}N_{I_2}+N_{I_1}^-S_{I_2}.
-\end{equation}
-
-\begin{lemma}\label{lem:NN}
-For every interval $I$, $N_IN_I^-\ge0$.
-\end{lemma}
-
-\begin{proof}
-By \eqref{eq:T} and \eqref{eq:N},
-$N_IN_I^-=\prod_{e\in I}(1+x_eN_{W(e)})(1-x_eN_{W(e)}^-)$. Since $x_e^2=0$,
-each factor equals $1+x_e(N_{W(e)}-N_{W(e)}^-)\ge0$.
-\end{proof}
-
-\begin{lemma}\label{lem:small}
-If $\val(e)\le c$ for all $e\in I$, then $S_I=(N_I-N_I^-)/2\ge0$.
-\end{lemma}
-
-\begin{proof}
-Every letter of a non-empty $I$-rooted word is at most $\max I$, so all
-letters have $\val\le c$ and $w(u)=\iv{\abs u\text{ odd}}$.
-\end{proof}
-
-\begin{lemma}\label{lem:rec}
-Let $I$ be a non-empty interval, $M=\max I$, and suppose
-$\val(M)-\val(\min I)\le k$. Put $I'=I\setminus\{M\}$ and
-$J=W(M)\setminus I'$. Then $I'\subseteq W(M)$, $J$ is an interval all of
-whose elements are smaller than those of $I'$, and
-\begin{multline*}
-  S_I=S_{I'}+x_M\bigl(S_{I'}(N_{W(M)}-N_{W(M)}^-)+N_{I'}N_{I'}^-S_J\bigr)\\
-  +\iv{\val(M)\le c}\,x_M\,N_{W(M)}^-N_{I'}.
-\end{multline*}
-\end{lemma}
-
-\begin{proof}
-Every $x\in I'$ satisfies $x<M$ and $\val(x)\ge\val(\min I)\ge\val(M)-k$, so
-$I'\subseteq W(M)$. If $I'$ is non-empty, $W(M)$ and $I'$ are intervals with
-the same greatest element, so $J$ consists of the elements of $W(M)$ below
-$\min I$. By \eqref{eq:S}, splitting off $e=M$, and \eqref{eq:N},
-\[
-  S_I=H_MN_{I'}+(1+T_M^-)S_{I'},\qquad 1+T_M^-=1-x_MN_{W(M)}^-.
-\]
-By \eqref{eq:split} for $W(M)=I'\cup J$ we have
-$S_{W(M)}=S_{I'}N_J+N_{I'}^-S_J$ and $N_{W(M)}=N_{I'}N_J$. Substituting into
-\eqref{eq:H},
-\[
-  H_MN_{I'}=x_M\bigl(S_{I'}N_{W(M)}+N_{I'}N_{I'}^-S_J\bigr)
-  +\iv{\val(M)\le c}\,x_M\,N_{W(M)}^-N_{I'}.
-\]
-Adding $(1-x_MN_{W(M)}^-)S_{I'}$ gives the formula.
-\end{proof}
-
-\begin{theorem}\label{thm:interval}
-Let $I$ be an interval that is empty or satisfies
-$\val(\max I)-\val(\min I)\le k$. Then $S_I\ge0$.
+\begin{theorem}\label{thm:words}
+Let $\alpha\le\beta+k$. For every non-empty finite multiset $V$ of integers
+and every integer $c$, the sum of $w_c$ over the arrangements of $V$ in
+$\W(\alpha,\beta)$ is non-negative.
 \end{theorem}
 
-\begin{proof}
-$S_\emptyset=0$. For non-empty $I$ we use induction on the position $p$ of
-$\max I$ in $E$, the statement for $p$ being that $S_I\ge0$ for all
-intervals $I$ with $\max I=e_p$ and $\val(\max I)-\val(\min I)\le k$. Let
-$I$ be such an interval and $M=\max I$. If $\val(M)\le c$, then
-Lemma~\ref{lem:small} applies. Otherwise Lemma~\ref{lem:rec} gives
+\begin{proposition}\label{prop:head}
+For $0\le c<km$, $T_c\ge0$.
+\end{proposition}
+
+\begin{proof}[Proof from Theorem~\ref{thm:words}]
+By \eqref{eq:u}, $T_c=\sum_{s+kj\le c}(-1)^jt(s,j)$, where $j<m$ because
+$c<km$. By Lemma~\ref{lem:t} the terms with $s>m$ are non-negative, and the
+terms with $s\le m$ add up to
 \[
-  S_I=S_{I'}
-  +x_M\bigl(S_{I'}(N_{W(M)}-N_{W(M)}^-)+N_{I'}N_{I'}^-S_J\bigr).
+  \sum_\lambda Q^{\abs\lambda}\sum_{j=0}^{m-1}(-1)^j\iv{\lambda_{j+1}+kj\le c}
+  =\sum_\lambda Q^{\abs\lambda}\,w_c(\nu_1\cdots\nu_m),\qquad
+  \nu_i=\lambda_i+k(i-1),
 \]
-Both $I'$ and $J$ are intervals, each empty or with greatest element $<M$.
-Moreover $I'\subseteq I$, and the elements of $J$ have $\val$ in
-$[\val(M)-k,\val(M)]$, so both satisfy the hypothesis, and $S_{I'}\ge0$ and
-$S_J\ge0$ by induction. (The set $J$ need not be contained in $I$, which is
-why the induction runs over all intervals.) Finally
-$N_{W(M)}-N_{W(M)}^-\ge0$ because $N_{W(M)}\ge0$, and $N_{I'}N_{I'}^-\ge0$
-by Lemma~\ref{lem:NN}.
+where $\lambda$ runs over the box. The map $\lambda\mapsto\nu$ is a bijection
+from the box onto the words of length $m$ in $\W(m,k(m-1))$: the ascents of
+$\nu$ are at most $k$ because $\lambda$ is weakly decreasing, $\nu_1\le m$
+means $\lambda_1\le m$, and $\nu_m\ge k(m-1)$ means $\lambda_m\ge0$. Since
+$\abs\lambda$ depends only on the sum of the letters of $\nu$, the sum
+splits into sums over all arrangements of a multiset $V$ in
+$\W(m,k(m-1))$. As $m\le km=k(m-1)+k$, Theorem~\ref{thm:words} applies.
 \end{proof}
 
-\begin{remark}
-The bound $k$ in Theorem~\ref{thm:interval} cannot be dropped: for $E$ with
-values $0,3$, $k=2$, $I=E$ and $c=0$, the only valid word on all of $E$ is
-$(3,0)$,
-and it has $w=-1$.
-\end{remark}
+With Proposition~\ref{prop:tail} this proves Theorem~\ref{thm:main}. It
+remains to prove Theorem~\ref{thm:words}.
 
-\section{Proof of \texorpdfstring{Proposition~\ref{prop:class}}{Proposition 3}
-and \texorpdfstring{Theorem~\ref{thm:main}}{Theorem 1}}
+\subsection*{Generating functions}
+We label equal letters, so that a multiset becomes a set with a total order
+compatible with the values; inequalities between a letter and a number refer
+to its value. This multiplies the number of arrangements of $V$ with given
+values by a constant that depends only on $V$. For a finite set $E$ of
+letters let $R=\Z[x_e:e\in E]/(x_e^2:e\in E)$, with basis
+$x^U=\prod_{e\in U}x_e$ for $U\subseteq E$. An element of $R$ is $\ge0$ if its
+coefficients in this basis are. The \emph{generating function} of a class of
+valid words without repeated letters, possibly with weights, is the sum of
+$x^U$ over its words, where $U$ is the set of letters. As $x^Ux^{U'}=0$
+unless $U\cap U'=\emptyset$, products enumerate tuples of words with pairwise
+disjoint letter sets. An element without constant term is nilpotent. Let
+$f\mapsto f^-$ be the ring automorphism with $x_e\mapsto-x_e$.
 
-Let $V$ be a multiset of $h\ge1$ integers. Take $E=\{e_1<\dots<e_h\}$ with
-$\val(e_1)\le\dots\le\val(e_h)$ the elements of $V$ in weakly increasing
-order, and let $I=\{e:\val(e)=\max V\}$, an interval with
-$\val(\max I)-\val(\min I)=0\le k$. A word $u$ with $\supp(u)=E$ is
-$I$-rooted if and only if its last letter lies in $I$, because its first
-record is $e_h=\max I$ and its records decrease to the last letter. So the
-coefficient of $x^E$ in $S_I$ is the sum of $w(u)$ over the valid words $u$
-on $E$ whose last letter has $\val$ equal to $\max V$. Replacing letters by
-their values maps these words onto $X(V)$. Each element of $X(V)$ has
-exactly $\prod_vm_v!$ preimages, where $m_v$ is the multiplicity of $v$ in
-$V$, and validity and $w$ depend only on the values. Hence
+\begin{lemma}[Sequences of blocks]\label{lem:blocks}
+Let $\mathcal P$ be a class of words without repeated letters that contains
+the empty word. Suppose that its words are exactly the concatenations of
+words with pairwise disjoint letter sets, called \emph{blocks}, from a class
+of non-empty words, each in a unique way. Let
+$E_0$ and $E_1$ be the generating functions of the blocks of even and odd
+length, $F$ that of $\mathcal P$, and let $H$ and $S$ be the sums of
+$w(u)x^U$ over the blocks and over $\mathcal P$. Then there is $Z\ge0$ in
+$R$, with terms of even degree only, such that
 \[
-  [x^E]\,S_I=\Bigl(\prod_vm_v!\Bigr)\sum_{u\in X(V)}w_c(u),
+  S=HZ,\qquad F=(1-E_0+E_1)Z,\qquad Z\bigl((1-E_0)^2-E_1^2\bigr)=1.
 \]
-and the left side is non-negative by Theorem~\ref{thm:interval}. This proves
-Proposition~\ref{prop:class}, hence \eqref{eq:Xn}, and by \eqref{eq:coeff} also
-Theorem~\ref{thm:main}. \qed
+\end{lemma}
+
+\begin{proof}
+Splitting off the first block of a non-empty word gives
+\[
+  F=1+(E_0+E_1)F,\qquad F^-=1+(E_0-E_1)F^-,\qquad S=HF+(E_0-E_1)S.
+\]
+So $F=(1-E_0-E_1)^{-1}$, $F^-=(1-E_0+E_1)^{-1}$ and $S=HFF^-$. Let $Z=FF^-$.
+With $G=(1-E_0)^{-1}=\sum_iE_0^i\ge0$ we have
+$Z=G^2(1-G^2E_1^2)^{-1}\ge0$, and only even degrees occur.
+\end{proof}
+
+So if $H\ge0$, then $S\ge0$. In odd degree only the odd-degree part of $H$
+contributes to $S$.
+
+\begin{lemma}\label{lem:pairs}
+For an integer $d$ let $K_d\in R$ be the generating function of the valid
+words on $E$ that are empty or have last letter at least $d$, and let
+$K_d=K_d^0+K_d^1$ be its parts of even and odd degree. Then
+$K_d^0K_{d'}^0-K_d^1K_{d'}^1\ge0$ for all integers $d$, $d'$.
+\end{lemma}
+
+\begin{proof}
+Let $K_{d,<e}$ be defined as $K_d$, with letters smaller than $e$ only. We
+claim
+\begin{equation}\label{eq:K}
+  K_d=\prod_{e\in E,\ e\ge d}\bigl(1+x_eK_{e-k,<e}\bigr).
+\end{equation}
+Let $M$ be the greatest letter. If $M<d$, both sides are $1$. Otherwise the
+words that contain $M$ are the words $uMv$, where $u$ and $v$ have disjoint
+letter sets and letters smaller than $M$, $u$ is valid and empty or with last
+letter at least $M-k$, and $v$ is valid and empty or with last letter at
+least $d$. So $K_d=K_{d,<M}(1+x_MK_{M-k,<M})$, and \eqref{eq:K} follows by
+induction on $\abs E$.
+
+By symmetry let $d\ge d'$. By \eqref{eq:K}, $K_{d'}=K_dL$ with $L\ge0$.
+Since $x_e^2=0$,
+\[
+  K_dK_d^-=\prod_{e\ge d}\bigl(1+x_e(K_{e-k,<e}-K_{e-k,<e}^-)\bigr)\ge0,
+\]
+as $f-f^-$ is twice the odd-degree part of $f$. So $K_d^-K_{d'}\ge0$, and its
+even-degree part is $K_d^0K_{d'}^0-K_d^1K_{d'}^1$.
+\end{proof}
+
+\section{Theorem~\ref{thm:words} for
+\texorpdfstring{$c\le\alpha$}{c <= alpha}}
+
+\begin{lemma}\label{lem:small}
+Theorem~\ref{thm:words} holds for $c\le\alpha$.
+\end{lemma}
+
+\begin{proof}
+We use induction on $\abs V$.
+
+\emph{Case $\beta>\alpha$.} The last letter $l$ satisfies
+$l\ge\beta>\alpha\ge c$ and does not count. Since $l$ is not permitted as a
+first letter, the word before it is non-empty, and it runs over the
+arrangements of $V\setminus\{l\}$ in $\W(\alpha,l-k)$. Apply the induction
+hypothesis for each $l$; its condition holds as $\alpha<l=(l-k)+k$.
+
+\emph{Case $\beta\le\alpha\le\beta+k$.} Cut a word of $\W(\alpha,\beta)$
+after position $i$ if $u_i\ge\beta$ and $u_{i+1}\le\alpha$. The pieces are
+words in $\W(\alpha,\beta)$ without such a cut, and we call these blocks.
+Conversely, any concatenation of blocks is in $\W(\alpha,\beta)$, as
+$\alpha\le\beta+k$, and its cuts are the junctions. By
+Lemma~\ref{lem:blocks} it suffices that the sum of $w$ over the blocks with a
+given letter set is non-negative. Once a letter $\ge\beta$ is reached in a
+block, every later letter is $>\alpha\ge\beta$. So a block is $vg$, where $v$
+consists of the letters $<\beta$, $g$ is non-empty and consists of the
+letters $\ge\beta$, and all letters of $g$ but the first are $>\alpha$. Fix
+$g$, with first letter $g_1$, and sum over $v$.
+
+If $g_1\le c$, then all letters of $v$ are at most $c$, and no letter of $g$
+after the first is. So
+$w(vg)=\iv{\abs v\text{ odd}}+(-1)^{\abs v}=\iv{\abs v\text{ even}}\ge0$.
+
+If $g_1>c$, then no letter of $g$ counts, and $w(vg)=w(v)$, where $v$ is
+empty or a valid word with last letter $\ge g_1-k$. If all letters of $v$ are
+at most $c$, then $w(v)\ge0$. Otherwise let $\alpha'$ be the greatest letter
+of $v$ and $\beta'=g_1-k$. Then $v$ runs over all arrangements of its letter
+set in $\W(\alpha',\beta')$, and $\alpha'<\beta\le g_1=\beta'+k$ and
+$c<\alpha'$, so the induction hypothesis applies.
+\end{proof}
+
+\section{An upper bound}
+
+\begin{lemma}\label{lem:upper}
+Let $V$ be a non-empty finite multiset of integers and $\theta\ge\max V-k$.
+Let $\Psi(V,\theta)$ be the set of arrangements of $V$ with last letter at
+least $\theta$. Then $\sum_{u\in\Psi(V,\theta)}w_c(u)\le\abs{\Psi(V,\theta)}$
+for every $c$.
+\end{lemma}
+
+\begin{proof}
+We use induction on $\abs V$. Let $B$ be the set of letters $b\in V$ with
+$b\ge\theta$, and $V_0=V\setminus B$.
+
+\emph{Blocks.} Cut a word after each letter of $B$. If its last letter is in
+$B$, the pieces are words $vb$ with $b\in B$ and $v$ a valid word on $V_0$
+that is empty or has last letter at least $b-k$. Conversely, such pieces with
+disjoint letter sets may be concatenated in any order, since the step after
+$b$ goes to a letter $\le\max V\le\theta+k\le b+k$. So
+Lemma~\ref{lem:blocks} applies to the class of all words on letters of $V$
+that are valid and empty or with last letter at least $\theta$. The
+coefficient of $x^V$ in $F-S$ is
+$\abs{\Psi(V,\theta)}-\sum_{\Psi(V,\theta)}w_c$, and we show $F-S\ge0$.
+
+\emph{One block.} Let $b\in B$ and $J\subseteq V_0$, let $K_b(J)$ be the
+number of arrangements $v$ of $J$ as above and $L_b(J)$ the sum of $w$ over
+them. The blocks $vb$ with these $v$ contribute $K_b(J)$ to the coefficient
+of $x_bx^J$ in $E_0+E_1$ and
+\[
+  L_b(J)+(-1)^{\abs J}\iv{b\le c}\,K_b(J)
+\]
+to that in $H$. The second number is at most the first. Indeed
+$L_b(J)\le K_b(J)$: this is $0\le1$ for $J=\emptyset$, and otherwise it is
+the induction hypothesis with the bound $b-k\ge\theta-k>\max J-k$. This
+settles the cases $b>c$ and $\abs J$ odd. If $b\le c$ and $\abs J$ is even,
+all letters of $J$ are $<\theta\le b\le c$, so $L_b(J)=0$ and both numbers
+are $K_b(J)$. Hence $E_0+E_1-H\ge0$.
+
+\emph{Two blocks.} Let $K_{b-k}=\sum_JK_b(J)x^J$, as in
+Lemma~\ref{lem:pairs} with $E=V_0$. A block $vb$ is odd if and only if
+$\abs v$ is even, so $E_1=\sum_bx_bK_{b-k}^0$ and $E_0=\sum_bx_bK_{b-k}^1$,
+and by Lemma~\ref{lem:pairs}
+\[
+  E_1^2-E_0^2=\sum_{b,b'\in B}x_bx_{b'}
+  \bigl(K_{b-k}^0K_{b'-k}^0-K_{b-k}^1K_{b'-k}^1\bigr)\ge0.
+\]
+
+\emph{Conclusion.} By Lemma~\ref{lem:blocks}, $F-S=(1-E_0+E_1-H)Z$. Since
+\[
+  1-E_0+E_1-H=\bigl((1-E_0)^2-E_1^2\bigr)+(E_1^2-E_0^2)+(E_0+E_1-H),
+\]
+we get $F-S=1+(E_1^2-E_0^2)Z+(E_0+E_1-H)Z\ge0$.
+\end{proof}
+
+\subsection*{Reversal}
+For a word $u$ of length $l$ let $u^*=(-u_l)\cdots(-u_1)$. This preserves
+validity, and with $c^*=-c-1$
+\begin{equation}\label{eq:dual}
+  w_{c^*}(u^*)=\sum_i(-1)^{l-i}\iv{u_i>c}
+  =\begin{cases}w_c(u)&(l\text{ even}),\\1-w_c(u)&(l\text{ odd}),\end{cases}
+\end{equation}
+because $\sum_i(-1)^{l-i}=\iv{l\text{ odd}}$.
+
+\begin{lemma}\label{lem:phi}
+Let $G$ be a non-empty finite multiset of integers and $\theta\le\min G+k$.
+Let $\Phi(G,\theta)$ be the set of arrangements of $G$ with first letter at
+most $\theta$. Then for every $c$
+\[
+  \sum_{u\in\Phi(G,\theta)}(1-w_c(u))\ge0\ \ (\abs G\text{ even}),\qquad
+  \sum_{u\in\Phi(G,\theta)}w_c(u)\ge0\ \ (\abs G\text{ odd}).
+\]
+\end{lemma}
+
+\begin{proof}
+Reversal maps $\Phi(G,\theta)$ onto $\Psi(-G,-\theta)$, and
+$-\theta\ge\max(-G)-k$. Apply Lemma~\ref{lem:upper} with $c^*$ and
+\eqref{eq:dual}.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:words}}\label{sec:proof}
+
+We use induction on $\abs V$. For $\abs V=1$ we have $w\ge0$. For
+$c\le\alpha$ the theorem is Lemma~\ref{lem:small}. So let $c>\alpha$ and
+$\abs V\ge2$.
+
+\emph{Case 1: $\abs V$ even, $c\ge\beta-1$.} By \eqref{eq:dual} the sum equals
+the sum of $w_{c^*}$ over the arrangements of $-V$ in $\W(-\beta,-\alpha)$.
+Here $-\beta\le-\alpha+k$ and $c^*\le-\beta$, so Lemma~\ref{lem:small}
+applies.
+
+\emph{Case 2: $\alpha<\beta$, and $\abs V$ is odd or $c<\beta-1$.} Write
+$u=u'l$ with last letter $l\ge\beta>\alpha$. For fixed $l$, $u'$ runs over
+the arrangements of $V\setminus\{l\}$ in $\W(\alpha,l-k)$, and the induction
+hypothesis applies as $\alpha<(l-k)+k$. If $\abs V$ is odd, then $\abs{u'}$ is
+even and $w(u)=w(u')+\iv{l\le c}\ge w(u')$. If $c<\beta-1$, then $l>c$ and
+$w(u)=w(u')$.
+
+\emph{Case 3: $\beta\le\alpha$ and $\abs V$ odd.} These cases cover
+everything, since $\alpha<c<\beta-1$ implies $\alpha<\beta$. Define blocks
+$vg$ as in the proof of Lemma~\ref{lem:small}. By Lemma~\ref{lem:blocks} and the remark after it, it
+suffices that for every set of odd size, split into the set $J$ of its
+letters $<\beta$ and the non-empty set $G$ of its letters $\ge\beta$, the sum
+of $w(vg)$ over its blocks is non-negative. All letters of $J$ are at most
+$c$, so $w(v)=\iv{\abs J\text{ odd}}$, and
+\[
+  w(vg)=\begin{cases}
+    w(g)&(\abs J\text{ even, so }\abs G\text{ odd}),\\
+    1-w(g)&(\abs J\text{ odd, so }\abs G\text{ even}).
+  \end{cases}
+\]
+Fix $v$. Then $g$ runs over the arrangements of $G$ with $g_1\le\theta$ and
+all other letters $>\alpha$, where $\theta=\alpha$ if $v$ is empty, and
+otherwise $\theta$ is the last letter of $v$ plus $k$, so that
+$\theta<\beta+k\le\alpha+k$. Let $X$ be the sum over these $g$ of $w(g)$ if
+$\abs G$ is odd, and of $1-w(g)$ if $\abs G$ is even. We show $X\ge0$.
+
+(a) If all letters of $G$ are $>\alpha$, then $g$ runs over $\Phi(G,\theta)$
+and $\theta\le\alpha+k<\min G+k$. Use Lemma~\ref{lem:phi}.
+
+(b) Suppose exactly one letter $x$ of $G$ is $\le\alpha$. Then $g=xg'$. If
+$x>\theta$, then $X=0$. Otherwise $g'$ runs over the arrangements of
+$G'=G\setminus\{x\}$ with first letter at most $x+k$, and $w(g)=1-w(g')$
+because $x\le\alpha<c$. If $G'$ is empty, then $X=1$. If not, then
+$x+k\le\alpha+k<\min G'+k$, so $g'$ runs over $\Phi(G',x+k)$. For $\abs G$
+odd, $X=\sum(1-w(g'))\ge0$, and for $\abs G$ even, $X=\sum w(g')\ge0$, both by
+Lemma~\ref{lem:phi}.
+
+(c) If at least two letters of $G$ are $\le\alpha$, there is no such $g$ and
+$X=0$.\qed
+
+\begin{remark}
+The condition $n\le m$ in Theorem~\ref{thm:main} cannot be dropped: for every
+$k\ge1$ the coefficient of $z^kQ$ in $A_{1,0}$ is $-1$.
+\end{remark}
 
 \section{Formalisation and use of AI}
 
-The proof has been formalised in Lean~4 with Mathlib, without
-\texttt{sorry} and using only the standard axioms \texttt{propext},
-\texttt{Classical.choice} and \texttt{Quot.sound}. The conjecture is the
-theorem \texttt{Copart.burson\_eichhorn}, and Theorem~\ref{thm:main} is
-stated after the substitution $z=q^b$, $Q=q^m$. The proof, the Lean code and
-this text were produced with Claude (Anthropic). The Lean code is available at
-\url{https://github.com/Swarthe/copartition-positivity}.
-
-Burson and Eichhorn also state a version for finite products
-\cite[Conjecture 5.3]{BE}. The present argument does not settle it.
+Theorem~\ref{thm:main}, with coefficients in $\Z[Q]$, and both corollaries
+have been formalised in Lean~4 with Mathlib, without \texttt{sorry} and using
+only the standard axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. The theorems are \texttt{Copart.finite\_theorem1},
+\texttt{Copart.burson\_eichhorn} (Corollary~\ref{cor:inf}) and
+\texttt{Copart.burson\_eichhorn\_finite} (Corollary~\ref{cor:fin}). The Lean
+proof of Corollary~\ref{cor:inf} does not take the limit in
+Theorem~\ref{thm:main}. It follows a direct argument for the infinite
+product, given in version~1.0 of this note \cite{v1}. The proofs, the Lean code
+and this text were produced with Claude (Anthropic). The Lean code is
+available at \url{https://github.com/Swarthe/copartition-positivity}.
 
 \begin{thebibliography}{9}
 \bibitem{BE} H.~E. Burson and D.~Eichhorn, \emph{On the positivity of
@@ -427,9 +599,15 @@ and copartitions}, Ann. Comb. \textbf{29} (2025), 197--210.
 \href{https://doi.org/10.1007/s00026-024-00704-3}
 {doi:10.1007/s00026-024-00704-3},
 \href{https://arxiv.org/abs/2209.13784}{arXiv:2209.13784}.
+\bibitem{Craig} W.~Craig, \emph{Seaweed algebras and the index statistic for
+partitions}, J. Math. Anal. Appl. \textbf{528} (2023), no.~2, 127544,
+\href{https://arxiv.org/abs/2112.09269}{arXiv:2112.09269}.
 \bibitem{Li} H.~Li, \emph{Further results on non-negativity conjectures for
 copartition products}, preprint (2026),
 \href{https://arxiv.org/abs/2609.16913}{arXiv:2609.16913}.
+\bibitem{v1} E.~A. Overbeck, \emph{Non-negativity of the copartition products
+of Burson and Eichhorn}, version 1.0, Zenodo (2026),
+\href{https://doi.org/10.5281/zenodo.25741613}{doi:10.5281/zenodo.25741613}.
 \end{thebibliography}
 
 \end{document}

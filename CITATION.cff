@@ -4,6 +4,7 @@ title: Non-negativity of the copartition products of Burson and Eichhorn
 authors:
   - family-names: Overbeck
     given-names: Emil A.
-date-released: 2026-12-25
+version: "2.0"
+date-released: 2026-12-29
 repository-code: https://github.com/Swarthe/copartition-positivity
 license: Apache-2.0

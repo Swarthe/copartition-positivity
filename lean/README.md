@@ -1,7 +1,7 @@
-# Lean formalisation of the Burson–Eichhorn proof
+# Lean formalisation of the Burson–Eichhorn proofs
 
-State: complete. Conjecture 5.1 is the theorem `Copart.burson_eichhorn`
-(axioms: propext, Classical.choice, Quot.sound; no `sorry`). The whole of
+State: complete. Conjecture 5.1 is the theorem `Copart.burson_eichhorn`,
+Conjecture 5.3 is `Copart.burson_eichhorn_finite` (axioms: propext, Classical.choice, Quot.sound; no `sorry`). The whole of
 `../copart/proof.md` is formalised, with the two-variable Theorem 1
 stated after the substitution $`z=q^b`$, $`Q=q^m`$ (`Xi_identity`,
 `NNs_Xi`) instead of in $`\mathbb{Z}[[z,Q]]`$.
@@ -34,6 +34,18 @@ stated after the substitution $`z=q^b`$, $`Q=q^m`$ (`Xi_identity`,
     general `x`, `y`.
   - `Copart/Conjecture.lean`: `Xi`, `Xi_identity`, `burson_eichhorn`,
     `burson_eichhorn_exists`, convergence of the products.
+  - `Copart/Finite/`: `../copart/finite.md`.
+    - `Gen.lean`, `Blocks.lean`: classes of labelled words, their generating
+      functions, and sequences of blocks (Fact 1).
+    - `Fact2.lean`, `Lemma8.lean`, `Dual.lean`, `Lemma7.lean`, `Lemma5.lean`:
+      sections 4 to 6 (words).
+    - `Defs.lean`, `BoxGF.lean`: `Q`-binomials, partitions in a box, the
+      statement of Lemma 2.
+    - `ExpansionBr.lean`, `ExpansionSeries.lean`, `Expansion.lean`:
+      sections 1 and 2.
+    - `TailBox.lean`, `Tail.lean`: section 3 (c >= km).
+    - `Prop6.lean`, `Theorem1.lean`, `FiniteConjecture.lean`: the case
+      c < km, Theorem 1, Conjecture 5.3.
   - `check/`: `axioms.lean` (axioms of the main theorems) and
     `sanity.lean` (small examples for the definitions).
 
@@ -61,6 +73,17 @@ all coefficients of `F` are `≥ 0`. The products are Mathlib's `∏'` in
 the coefficientwise topology (`PowerSeries.WithPiTopology`); they
 converge (`multipliable_den`, `multipliable_num`) and such an `F` exists
 (`burson_eichhorn_exists`).
+
+`burson_eichhorn_finite`: for positive `a`, `b`, `N ≤ M` with `b ∣ a` and
+`M' = a + b`, and any `F : ℤ⟦X⟧` with
+
+    F * ((∏ j ∈ range N, (1 + X ^ (a + M' * j))) *
+        ∏ j ∈ range M, (1 - X ^ (b + M' * j)))
+      = ∏ j ∈ range (N + M - 1), (1 + X ^ (M' + M' * j))
+
+all coefficients of `F` are `≥ 0`. Such an `F` exists
+(`burson_eichhorn_finite_exists`). `finite_theorem1` is Theorem 1 of
+`finite.md`, in `ℤ[Q]⟦z⟧`.
 
 `qseries_identity`: for `Q`, `x` with zero constant coefficient and any
 `y`,
@@ -90,7 +113,7 @@ set `U`, all letters `< b`, last letter `≥ a` and every step
 `val (next) - val (current) ≤ k`, is `≥ 0`. Here `w` counts the letters
 with `val ≤ c`, `+1` at odd and `-1` at even positions.
 
-## Differences from the written proof
+## Differences from the written proof of Conjecture 5.1
 
 - Elements are natural numbers; an interval is `[a, b)`.
 - The ring $`\mathbb{Z}[x_e]/(x_e^2)`$ is `MvPolynomial ℕ ℤ ⧸ J`.
@@ -111,3 +134,14 @@ with `val ≤ c`, `+1` at odd and `-1` at even positions.
 - There is no ring $`\mathbb{Z}[[z,Q]]`$: $`z`$, $`Q`$, $`x`$, $`y`$ are
   elements of `ℤ⟦X⟧` with zero constant coefficient, and all sums are
   `∑'`.
+
+## Differences from the written proof of Conjecture 5.3
+
+- Letters are natural numbers with any `val : ℕ → ℤ`; Fact 2 sorts them to
+  use the lemmas for Conjecture 5.1.
+- Lemma 1 is proved at `y = z^k` over the fraction field of `ℤ[Q]`, and the
+  coefficients are then shown to lie in `ℤ[Q]`.
+- Lemma 3 uses an induction over positions instead of runs of `J`.
+- Step 5 of Lemma 5 fixes `j` and sums over `g`.
+- The conjecture follows from Theorem 1 by the ring homomorphism
+  `z ↦ q^b`, `Q ↦ q^M'`.
